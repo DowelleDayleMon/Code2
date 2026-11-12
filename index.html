@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5B0E14">
+<title>Mini Coding Olympiad: Set 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@property --p{syntax:"<number>";inherits:false;initial-value:0}
+:root{
+  --burg:#5B0E14;--burg-d:#3A0A0F;--sand:#F1E194;--coal:#0F0305;
+  --bg:#1A0508;--sf:#260A0F;--sf2:#310D13;
+  --ink:#F6EDC3;--mu:rgba(241,225,148,.68);--ln:rgba(241,225,148,.17);
+  --acc:var(--sand);--acc-ink:var(--burg);--focus:var(--sand);
+  --bad:#FF8A78;--warn:#F2B552;
+  --pb:rgba(241,225,148,.14);--pk:var(--sand);--fb:rgba(255,138,120,.13);--fk:#FFB3A6;
+  --sh:0 1px 0 rgba(241,225,148,.06) inset,0 18px 48px rgba(0,0,0,.38);
+  --disp:"Anton","Bebas Neue",Impact,"Arial Narrow Bold",sans-serif;
+  --body:"Outfit","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --confetti-speed:3.2s;color-scheme:dark}
+/* "sand" panels flip the palette: burgundy ink on golden sand */
+.sand{--ink:#3A0A0F;--mu:rgba(58,10,15,.72);--ln:rgba(91,14,20,.24);--acc:var(--burg);--acc-ink:var(--sand);--focus:var(--burg);--pb:rgba(91,14,20,.1);--pk:var(--burg);--fb:rgba(91,14,20,.08);--fk:#8E1620;color:var(--ink)}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(241,225,148,.35) transparent}
+.sand *{scrollbar-color:rgba(91,14,20,.4) transparent}
+::selection{background:var(--sand);color:var(--burg)}
+body{margin:0;color:var(--ink);font:16px/1.55 var(--body);min-height:100vh;
+  background:radial-gradient(1100px 520px at 12% -8%,rgba(91,14,20,.75),transparent 62%),radial-gradient(800px 460px at 100% 105%,rgba(241,225,148,.07),transparent 60%),var(--bg);background-attachment:fixed}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.nosel{user-select:none;-webkit-user-select:none}
+body.locked{-webkit-user-select:none;user-select:none}
+body.locked textarea,body.locked input{-webkit-user-select:text;user-select:text}
+@media print{body.locked{display:none!important}}
+h1,h2,h3{font-weight:400}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px clamp(16px,3vw,36px);background:var(--burg);color:var(--sand)}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--coal);color:var(--sand);font:700 14px var(--mono);box-shadow:0 0 0 2px rgba(241,225,148,.35)}
+header h1{margin:0;font:400 clamp(1.4rem,2.5vw,2rem)/1 var(--disp);text-transform:uppercase;letter-spacing:.025em;color:var(--sand)}
+header small{display:block;margin-top:4px;color:rgba(241,225,148,.78);font-size:.85rem}
+.right{display:flex;align-items:center;min-width:0}
+#who{border:1.5px solid rgba(241,225,148,.55);border-radius:999px;padding:6px 18px;font-size:.92rem;font-weight:500;margin-right:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw;color:var(--sand)}
+#who:empty{display:none}
+.prog{height:6px;background:var(--coal)}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C9A94E,var(--sand));box-shadow:0 0 14px rgba(241,225,148,.65);border-radius:0 6px 6px 0;transition:width .8s cubic-bezier(.3,1,.4,1)}
+/* the black medallion on the line, straight from the colour card */
+.pts{position:absolute;right:clamp(16px,3vw,36px);bottom:-39px;width:84px;height:84px;border-radius:50%;display:grid;place-content:center;justify-items:center;text-align:center;
+  background:conic-gradient(var(--sand) calc(var(--p) * 1%),rgba(241,225,148,.18) 0);box-shadow:0 10px 28px rgba(0,0,0,.5);pointer-events:none;transition:--p .8s cubic-bezier(.3,1,.4,1)}
+.pts::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--coal)}
+.pts>*{position:relative}
+.pts b{font:400 2rem/1 var(--disp);font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#F8EEB0,#B98A4B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pts .of{font-size:.68rem;line-height:1.2;color:var(--mu);margin-top:2px}
+.pts.bump{animation:bump .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.22);box-shadow:0 0 0 10px rgba(241,225,148,.25),0 10px 28px rgba(0,0,0,.5)}100%{transform:scale(1)}}
+
+/* ---------- shared pieces ---------- */
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:24px;box-shadow:var(--sh)}
+.card.sand{background:var(--sand);border-color:transparent}
+label{display:block;font-size:.88rem;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=number]{width:100%;padding:13px 20px;border:1.5px solid rgba(91,14,20,.4);border-radius:999px;background:rgba(255,255,255,.32);color:var(--ink);transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus{outline:none;border-color:var(--burg);background:rgba(255,255,255,.5);box-shadow:0 0 0 4px rgba(91,14,20,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--acc);background:var(--acc);color:var(--acc-ink);padding:11px 22px;border-radius:999px;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s,color .15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.g{background:transparent;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.btn.g:hover:not(:disabled){background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+#run::before{content:"\25B6";font-size:.7rem}
+.err{color:var(--fk);min-height:1.4em;margin:10px 0 0;font-size:.92rem;font-weight:500}
+.meta{color:var(--mu);font-size:.92rem}.meta strong{color:var(--ink);font-variant-numeric:tabular-nums}
+code{font-family:var(--mono);background:rgba(241,225,148,.14);padding:1px 7px;border-radius:6px;font-size:.88em}
+.sand code{background:rgba(91,14,20,.1)}
+.pills{display:flex;flex-wrap:wrap;gap:10px}
+.pill{border:1.5px solid rgba(241,225,148,.6);border-radius:999px;padding:6px 16px;font-size:.9rem;font-weight:500;color:var(--sand)}
+
+/* ---------- start screen: burgundy over sand, split by a black line ---------- */
+.center{max-width:620px;margin:4vh auto 48px;border-radius:32px;overflow:hidden;border:1px solid var(--ln);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.hero{background:var(--burg);color:var(--sand);padding:36px 40px 80px}
+.hero h2{margin:0 0 14px;font:400 clamp(2.8rem,9vw,4.2rem)/.95 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.hero p{margin:0 0 22px;color:rgba(241,225,148,.88);font-size:1.05rem;max-width:40ch}
+.split{position:relative;height:0;z-index:2}
+.split::before{content:"";position:absolute;left:0;right:0;top:-4px;height:8px;background:var(--coal)}
+.seal{position:absolute;left:50%;top:-54px;transform:translateX(-50%);width:108px;height:108px;border-radius:50%;background:var(--coal);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.seal span{font:400 1.8rem/1 var(--disp);text-transform:uppercase;letter-spacing:.03em;background:linear-gradient(180deg,#F8EEB0,#B98A4B);-webkit-background-clip:text;background-clip:text;color:transparent}
+.formside{background:var(--sand);padding:76px 40px 36px}
+.formside label:first-child{margin-top:0}
+.rules{margin:16px 0 0;padding:12px 16px;border-radius:16px;background:rgba(91,14,20,.09);color:var(--mu);font-size:.88rem}.rules b{color:var(--ink)}
+#startBtn{width:100%;margin-top:20px;padding:16px;font-size:1.08rem}
+
+/* ---------- workspace ---------- */
+#app{display:none;padding:64px clamp(16px,3vw,36px) 56px;max-width:1640px;margin:0 auto}
+.layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:24px;align-items:start}
+.work{min-width:0;display:flex;flex-direction:column;gap:20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.stats{display:flex;gap:8px}
+.stat{border:1.5px solid var(--ln);border-radius:999px;padding:6px 16px;font-size:.88rem;color:var(--mu)}
+.stat strong{color:var(--sand);margin-left:6px;font-variant-numeric:tabular-nums}
+.nav{display:flex;flex-wrap:wrap;gap:8px}
+
+.side{padding:16px 12px 12px;position:sticky;top:112px;max-height:calc(100vh - 136px);overflow:auto}
+.side h3{margin:2px 10px 6px;font:400 1.25rem/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--sand)}
+.cat{display:flex;justify-content:space-between;align-items:center;margin:18px 10px 6px;font-size:.85rem;font-weight:700;text-transform:capitalize}
+.cat span:first-child::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:8px}
+.cat span:last-child{font-weight:500;text-transform:none;opacity:.78}
+.cat.easy{color:var(--sand)}.cat.medium{color:var(--warn)}.cat.hard{color:var(--bad)}
+.qi{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:8px 10px;border:0;border-radius:14px;background:transparent;cursor:pointer;line-height:1.3;color:var(--ink);transition:background .15s,color .15s}
+.qi>span:last-of-type{flex:1;min-width:0}
+.qi:hover{background:rgba(241,225,148,.09)}
+.qi .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;border:1.5px solid rgba(241,225,148,.38);font-variant-numeric:tabular-nums}
+.qi.on{background:var(--sand);color:var(--burg);font-weight:600}
+.qi.on .n{border-color:var(--burg)}
+.qi.ok .n{background:var(--sand);border-color:var(--sand);color:var(--burg)}
+.qi.ok::after{content:"\2713";flex:none;font-weight:800;color:var(--sand)}
+.qi.on.ok .n{background:var(--burg);border-color:var(--burg);color:var(--sand)}
+.qi.on.ok::after{color:var(--burg)}
+
+.q{padding:clamp(22px,3vw,34px)}
+.q h2{margin:0 0 12px;font:400 clamp(1.9rem,3.2vw,2.7rem)/1.02 var(--disp);text-transform:uppercase;letter-spacing:.012em;color:var(--burg)}
+.q .meta{display:inline-block;margin:0 0 18px;padding:4px 16px;border:1.5px solid var(--burg);border-radius:999px;color:var(--burg);font-weight:600;font-size:.86rem}
+.q p{margin:0 0 16px}
+#qx{font-size:1.12rem;line-height:1.68;max-width:64ch}
+.exh{margin:26px 0 10px;font:400 1.2rem/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--burg)}
+.ex{margin:0 0 14px}
+.exl{font-size:.82rem;font-weight:600;color:var(--mu);margin:10px 0 5px}
+.q pre{margin:0;background:rgba(91,14,20,.09);border-left:3px solid var(--burg);padding:11px 14px;border-radius:4px 14px 14px 4px;white-space:pre-wrap;max-height:260px;overflow:auto;font-family:var(--mono);font-size:.9rem;color:var(--burg-d)}
+.exn{font-size:.86rem;color:var(--mu);margin:8px 0 0!important}
+.hint{background:var(--burg);color:var(--sand);padding:14px 18px;border-radius:16px;font-size:.92rem;margin:20px 0 0!important}
+.hint code{background:rgba(241,225,148,.2)}
+
+.editor{overflow:hidden;background:var(--coal);border-color:rgba(241,225,148,.2)}
+.eh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px 10px 18px;background:#1B0609;border-bottom:1px solid rgba(241,225,148,.14);flex-wrap:wrap;color:var(--sand)}
+.file{display:inline-flex;align-items:center;font:500 .92rem var(--mono)}
+.dots{display:inline-flex;gap:7px;margin-right:14px}.dots i{width:11px;height:11px;border-radius:50%;background:#D1495B}.dots i:nth-child(2){background:#E8C547}.dots i:nth-child(3){background:var(--sand)}
+.eact{display:inline-flex;gap:8px;flex-wrap:wrap}
+.eh .btn{padding:8px 18px;font-size:.92rem}
+textarea{display:block;width:100%;height:54vh;min-height:320px;border:0;padding:18px 22px;background:var(--coal);color:#F6ECC6;caret-color:var(--sand);font:15.5px/1.72 var(--mono);tab-size:4;resize:vertical}
+textarea:focus{outline:none;box-shadow:inset 0 0 0 2px rgba(241,225,148,.4)}
+
+.res{padding:22px 24px}
+.res h3{margin:0 0 12px;font:400 1.4rem/1 var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--sand)}
+.res>p{margin:0 0 10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--ln);font-size:.92rem;vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:.84rem}
+td.m,pre{font-family:var(--mono);font-size:.88rem}
+pre{white-space:pre-wrap;background:rgba(0,0,0,.3);padding:12px 14px;border-radius:14px;margin:10px 0 0;overflow-x:auto}
+.res td pre.co{margin:0;padding:10px 14px;max-height:240px;overflow:auto;background:var(--coal);color:#F6ECC6;border-radius:12px;line-height:1.5;border:1px solid var(--ln)}
+.b{display:inline-block;padding:3px 14px;border-radius:999px;font-weight:700;font-size:.82rem}
+.b.p{background:var(--sand);color:var(--burg)}.b.p::before{content:"\2713\00a0"}
+.b.f{background:var(--bad);color:#3A0A0F}.b.f::before{content:"\2715\00a0"}
+.box{background:var(--fb);border-left:4px solid var(--bad);color:var(--ink);padding:12px 16px;border-radius:4px 14px 14px 4px;margin-bottom:8px}
+.why{margin-top:8px;padding:9px 12px;border-radius:12px;background:var(--fb);color:var(--fk);font-size:.86rem;line-height:1.45;font-family:var(--body)}
+.tip{margin:10px 0 0;font-size:.86rem;color:var(--mu)}
+.inp{font-size:.78rem;color:var(--mu);margin-top:4px;white-space:nowrap}
+.res.ok{border-color:var(--sand);box-shadow:0 0 0 4px rgba(241,225,148,.14),var(--sh)}
+
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;background:rgba(15,3,5,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.ov .card{max-width:480px;padding:32px;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.ov h2{margin:0 0 10px;font:400 2.1rem/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--burg)}
+.ov p{margin:0 0 20px}
+.ov .lbcard{max-width:520px;width:100%;text-align:left;max-height:90vh;overflow:auto}.lbcard h2{margin:0 0 4px}.lbcard .meta{margin:0 0 14px}
+.lbrow{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px}.lbrow+.lbrow{margin-top:4px}
+.lbrow.me{background:var(--burg);color:var(--sand)}
+.lbrk{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:1.5px solid var(--ln)}
+.lbrk.r1{background:#E8B923;border-color:#E8B923;color:#3A2A00}.lbrk.r2{background:#D3D6D9;border-color:#D3D6D9;color:#2B3238}.lbrk.r3{background:#D29A64;border-color:#D29A64;color:#3D2410}
+.lbn{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbp{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbgap{text-align:center;color:var(--mu);letter-spacing:.3em;line-height:1;padding:4px 0}.lbact{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+/* ---------- celebration ---------- */
+.cel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;pointer-events:none}.cel.show{display:flex}
+.cel .pop{display:grid;justify-items:center;gap:4px;padding:30px 52px;border-radius:30px;background:var(--sand);border:0;box-shadow:0 0 0 6px var(--coal),0 24px 70px rgba(0,0,0,.55);animation:pop .5s cubic-bezier(.2,1.5,.4,1) both,out .35s ease calc(var(--cs,3.2s) - .3s) forwards}
+.cel.big .pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both,out .35s ease calc(var(--cs,3.2s) + .7s) forwards}
+.cel h3{margin:8px 0 0;font:400 2.6rem/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:var(--burg)}
+.cel p{margin:0;color:var(--burg);font-weight:700;font-size:1.15rem}
+.cel svg{width:88px;height:88px}
+.cel circle{fill:rgba(91,14,20,.12);stroke:var(--burg);stroke-width:4;stroke-dasharray:166;stroke-dashoffset:166;animation:dr .6s ease .1s forwards}
+.cel path{fill:none;stroke:var(--burg);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:48;animation:dr .4s ease .55s forwards}
+.conf{position:absolute;left:50%;top:50%}.conf i{position:absolute;width:10px;height:14px;border-radius:3px;animation:burst var(--cs,3.2s) cubic-bezier(.2,.7,.3,1) var(--d) forwards;opacity:0}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}@keyframes out{to{opacity:0;transform:translateY(-12px) scale(.96)}}
+@keyframes burst{0%{transform:translate(0,0) scale(0);opacity:1}45%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1);opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 75vh)) rotate(calc(var(--r)*2)) scale(1);opacity:0}}
+#burst{position:fixed;inset:0;z-index:35;pointer-events:none;overflow:hidden}
+#burst i{position:absolute;bottom:-16px;width:10px;height:15px;border-radius:3px;opacity:0;animation:rise var(--t,2.4s) linear var(--d,0s) both;will-change:transform}
+@keyframes rise{0%{transform:translate(0,0) rotate(0);opacity:1;animation-timing-function:cubic-bezier(.1,.8,.3,1)}
+45%{transform:translate(var(--dx),var(--up)) rotate(var(--r));opacity:1;animation-timing-function:cubic-bezier(.55,0,.9,.6)}
+100%{transform:translate(calc(var(--dx) * 1.5),var(--fall)) rotate(calc(var(--r) * 2));opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+
+/* ---------- wide screens: problem on the left, code on the right ---------- */
+@media(min-width:1180px){
+  .work{display:grid;grid-template-columns:minmax(340px,.82fr) minmax(0,1.18fr);gap:20px;align-items:start}
+  .bar{grid-column:1/-1}
+  .q{grid-column:1;grid-row:2/4;position:sticky;top:112px;max-height:calc(100vh - 136px);overflow:auto}
+  .editor{grid-column:2;grid-row:2}
+  .res{grid-column:2;grid-row:3}
+  textarea{height:58vh}
+}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}.side{position:static;max-height:240px}
+  .pts{width:68px;height:68px;bottom:-31px}.pts::before{inset:4px}.pts b{font-size:1.6rem}.pts .of{font-size:.6rem}
+  #who{margin-right:88px}
+  #app{padding-top:52px}
+}
+@media(max-width:640px){
+  header small{display:none}
+  .hero{padding:34px 26px 80px}.formside{padding:78px 26px 32px}
+  textarea{font-size:14.5px}
+}
+
+</style>
+</head>
+<body>
+
+<div class="top">
+  <header>
+    <div class="brand"><span class="logo">&lt;/&gt;</span><div><h1>Mini Coding Olympiad</h1><small>Challenge set 2 &nbsp;|&nbsp; Computer Programming 1, C language</small></div></div>
+    <div class="right"><small id="who"></small></div>
+  </header>
+  <div class="prog"><i id="progBar"></i></div>
+  <div class="pts" id="ptsBox" style="visibility:hidden"><b id="pts">0</b><span class="of">of <span id="ptsMax">5</span> pts</span></div>
+</div>
+
+<section id="start" class="center">
+  <div class="hero">
+    <h2>Before you start</h2>
+    <p id="startLead">Solve as many of the questions as you can in C. The harder the question, the more it is worth.</p>
+    <div class="pills" id="startChips"></div>
+  </div>
+  <div class="split"><div class="seal" aria-hidden="true"><span>< / ></span></div></div>
+  <div class="formside sand">
+    <label for="ln">Last name</label><input id="ln" type="text" maxlength="40" autocomplete="off">
+    <label for="fn">First name</label><input id="fn" type="text" maxlength="40" autocomplete="off">
+    <p class="meta" id="startNote" style="margin:12px 0 0"></p>
+    <p class="err" id="startErr" role="alert"></p>
+    <div class="rules" id="rules" style="display:none"></div>
+    <button class="btn" id="startBtn" type="button">Start</button>
+  </div>
+</section>
+
+<main id="app">
+  <div class="layout">
+    <aside class="side card" aria-label="Questions"><h3>Questions</h3><div id="qlist"></div></aside>
+    <section class="work">
+      <div class="bar">
+        <div class="stats"><span class="stat">Runs <strong id="rn">0</strong></span><span class="stat">Warnings <strong id="wn">0</strong></span></div>
+        <div class="nav"><button class="btn g" id="prev" type="button">Previous</button> <button class="btn" id="next" type="button">Next question</button> <button class="btn g" id="lbBtn" type="button" style="display:none">Leaderboard</button> <button class="btn g" id="fin" type="button">Finish</button></div>
+      </div>
+      <article class="card q nosel sand"><h2 id="qt"></h2><p class="meta" id="qm"></p><p id="qx"></p><div id="qs"></div><p class="hint" id="qh"></p></article>
+      <div class="card editor">
+        <div class="eh"><span class="file"><span class="dots"><i></i><i></i><i></i></span><strong>main.c</strong></span><span class="eact"><button class="btn g" id="reset" type="button">Reset code</button> <button class="btn" id="run" type="button">Run tests</button></span></div>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="C code"></textarea>
+      </div>
+      <div class="card res" id="res" aria-live="polite"><h3>Results</h3><p class="meta">Press Run tests (or Ctrl+Enter).</p></div>
+    </section>
+  </div>
+</main>
+
+<div id="burst" aria-hidden="true"></div>
+<div class="cel" id="cel"><div class="conf"></div><div class="pop sand"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26"/><path d="M18 31l8 8 16-17"/></svg><h3></h3><p></p></div></div>
+<div class="ov" id="ov"><div class="card sand"><h2 id="ovT"></h2><p id="ovP"></p><button class="btn" id="ovB" type="button">Return to the quiz</button></div></div>
+<div class="ov" id="lb"><div class="card lbcard sand"><h2>Leaderboard</h2><p class="meta" id="lbMeta"></p><div id="lbRows"></div><div class="lbact"><button class="btn g" id="lbRefresh" type="button">Refresh</button> <button class="btn" id="lbX" type="button">Close</button></div></div></div>
+<div class="ov" id="sum"><div class="card sand"><h2>Your result</h2><p id="sumP" style="text-align:left"></p><button class="btn g" id="copy" type="button">Copy result</button> <button class="btn" id="sumX" type="button">Close</button></div></div>
+
+<script>
+/* ===== SETTINGS ===== */
+const POINTS = { easy: 1, medium: 2, hard: 3 };   // points for each question in a category: change the numbers to change the scoring
+const CONFIG = {
+  url: "https://ce.judge0.com", lang: 50, token: "",   // the code runner (Judge0). Add a token here only if you have one.
+  cooldown: 3,              // seconds the Run button waits after each run
+  parallel: 3,              // how many tests are sent to the code runner at the same time (lower = gentler on the free server)
+  retries: 5,               // how many times a busy or failed request is tried again, with growing waits
+  timeoutMs: 30000,         // give up on a single request after this long (milliseconds)
+  confettiMs: 3200,         // confetti time in milliseconds (1000 = 1 second). Bigger number = slower.
+  confettiFrom: "sides",    // "sides" = shoots in from the left and right edges, "bottom" = shoots up from the bottom
+  confettiRepeatMs: 1300,   // confetti repeats this often (milliseconds) while the student stays on a solved question. 0 = no repeat
+  board: { url: "", classCode: "", refreshSec: 20, top: 10 },   // LEADERBOARD: paste your Google Apps Script web app link into url and your class word into classCode. Leave url empty to hide the leaderboard.
+  confirmLeave: true,       // true = the browser asks before a refresh or close, to prevent accidents
+  requireFullscreen: true,  // true = full screen is required, and leaving it (or switching tabs) shows a warning that is counted. false = off, for testing.
+  allowInsidePaste: false,  // only used when allowCopyPaste is false. true = students may copy and paste inside their own code box (nothing from outside).
+  allowCopyPaste: false };  // TESTING SWITCH. false = copy, cut, paste, drag-drop, right-click and selecting text are all blocked. true = everything allowed, for testing.
+const STARTER = "#include <stdio.h>\n\nint main() {\n    // start writing your code here\n\n    return 0;\n}\n";
+/* ===== QUESTIONS (expected = the numbers and words the program must print, in order; stdin = test input) ===== */
+const QUESTIONS = [
+ {"id":"D31","title":"Skip 4 or 6, keep both","text":"Use a loop and printf to print the numbers from 1 to 100, one per line. Skip any number divisible by 4 or by 6, unless it is divisible by both (then print it).","diff":"easy","words":[],"tests":[{"stdin":"","expected":["1","2","3","5","7","9","10","11","12","13","14","15","17","19","21","22","23","24","25","26","27","29","31","33","34","35","36","37","38","39","41","43","45","46","47","48","49","50","51","53","55","57","58","59","60","61","62","63","65","67","69","70","71","72","73","74","75","77","79","81","82","83","84","85","86","87","89","91","93","94","95","96","97","98","99"]}]},
+ {"id":"D34","title":"Largest of three numbers","text":"Use scanf to ask for three numbers. Print the largest number, then print whether it is \"Positive\", \"Negative\", or \"Zero\".","diff":"easy","words":["Positive","Negative","Zero"],"tests":[{"stdin":"3 9 5\n","expected":["9","positive"],"exp":"9\nPositive"},{"stdin":"-4 -9 -1\n","expected":["-1","negative"],"exp":"-1\nNegative"},{"stdin":"-5 0 -2\n","expected":["0","zero"],"exp":"0\nZero"},{"stdin":"0 0 0\n","expected":["0","zero"],"exp":"0\nZero"}]},
+ {"id":"D36","title":"Skip evens unless multiple of 7","text":"Print the numbers from 1 to 150, one per line. Skip any number divisible by 2, unless it is also divisible by 7 (then print it).","diff":"easy","words":[],"tests":[{"stdin":"","expected":["1","3","5","7","9","11","13","14","15","17","19","21","23","25","27","28","29","31","33","35","37","39","41","42","43","45","47","49","51","53","55","56","57","59","61","63","65","67","69","70","71","73","75","77","79","81","83","84","85","87","89","91","93","95","97","98","99","101","103","105","107","109","111","112","113","115","117","119","121","123","125","126","127","129","131","133","135","137","139","140","141","143","145","147","149"]}]},
+ {"id":"D37","title":"Multiples of 4 and 5","text":"Print all numbers from 1 to 100 that are divisible by both 4 and 5, one per line. Then print how many there are, on its own line.","diff":"easy","words":[],"tests":[{"stdin":"","expected":["20","40","60","80","100","5"]}]},
+ {"id":"D38","title":"Stop at divisible by 8 and 3","text":"Print numbers starting from 1, one per line. Stop when you reach a number that is divisible by both 8 and 3 (print that number too).","diff":"easy","words":[],"tests":[{"stdin":"","expected":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24"]}]},
+ {"id":"D40","title":"Skip last digit 5 or 8","text":"Print the numbers from 1 to 80, one per line, but skip any number whose last digit is 5 or 8.","diff":"easy","words":[],"tests":[{"stdin":"","expected":["1","2","3","4","6","7","9","10","11","12","13","14","16","17","19","20","21","22","23","24","26","27","29","30","31","32","33","34","36","37","39","40","41","42","43","44","46","47","49","50","51","52","53","54","56","57","59","60","61","62","63","64","66","67","69","70","71","72","73","74","76","77","79","80"]}]},
+ {"id":"D42","title":"Skip multiples of 3 until 90","text":"Print the numbers from 1 to 120, one per line. Skip any number divisible by 3, unless it is greater than 90 (then print it).","diff":"easy","words":[],"tests":[{"stdin":"","expected":["1","2","4","5","7","8","10","11","13","14","16","17","19","20","22","23","25","26","28","29","31","32","34","35","37","38","40","41","43","44","46","47","49","50","52","53","55","56","58","59","61","62","64","65","67","68","70","71","73","74","76","77","79","80","82","83","85","86","88","89","91","92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120"]}]},
+ {"id":"D48","title":"Skip multiples of 4 unless odd","text":"Print the numbers from 1 to 70, one per line. Skip any number divisible by 4, unless it is also an odd number (then print it).","diff":"easy","words":[],"tests":[{"stdin":"","expected":["1","2","3","5","6","7","9","10","11","13","14","15","17","18","19","21","22","23","25","26","27","29","30","31","33","34","35","37","38","39","41","42","43","45","46","47","49","50","51","53","54","55","57","58","59","61","62","63","65","66","67","69","70"]}]},
+ {"id":"D52","title":"Skip multiples of 7 unless even","text":"Print the numbers from 1 to 150, one per line. Skip any number divisible by 7, unless it is also divisible by 2 (then print it).","diff":"easy","words":[],"tests":[{"stdin":"","expected":["1","2","3","4","5","6","8","9","10","11","12","13","14","15","16","17","18","19","20","22","23","24","25","26","27","28","29","30","31","32","33","34","36","37","38","39","40","41","42","43","44","45","46","47","48","50","51","52","53","54","55","56","57","58","59","60","61","62","64","65","66","67","68","69","70","71","72","73","74","75","76","78","79","80","81","82","83","84","85","86","87","88","89","90","92","93","94","95","96","97","98","99","100","101","102","103","104","106","107","108","109","110","111","112","113","114","115","116","117","118","120","121","122","123","124","125","126","127","128","129","130","131","132","134","135","136","137","138","139","140","141","142","143","144","145","146","148","149","150"]}]},
+ {"id":"D57","title":"Skip multiples of 8 until 50","text":"Print the numbers from 1 to 100, one per line. Skip any number divisible by 8, unless it is greater than 50 (then print it).","diff":"easy","words":[],"tests":[{"stdin":"","expected":["1","2","3","4","5","6","7","9","10","11","12","13","14","15","17","18","19","20","21","22","23","25","26","27","28","29","30","31","33","34","35","36","37","38","39","41","42","43","44","45","46","47","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99","100"]}]},
+ {"id":"D32","title":"Score remarks","text":"Use scanf to ask for a score between 0 and 100. Print \"Excellent\" if the score is 90 or above, \"Good\" if it is 80 to 89, \"Average\" if it is 70 to 79, and \"Needs Improvement\" if it is below 70. If the score is below 0 or above 100, print only \"Invalid input\".","diff":"medium","words":["Excellent","Good","Average","Needs","Improvement","Invalid","input"],"tests":[{"stdin":"90\n","expected":["excellent"],"exp":"Excellent"},{"stdin":"80\n","expected":["good"],"exp":"Good"},{"stdin":"70\n","expected":["average"],"exp":"Average"},{"stdin":"69\n","expected":["needs","improvement"],"exp":"Needs Improvement"},{"stdin":"105\n","expected":["invalid","input"],"exp":"Invalid input"}]},
+ {"id":"D35","title":"Add 4 until divisible by 9","text":"Use scanf to ask for a starting number. Keep adding 4 and print each result. Stop as soon as the result is divisible by 9 (print that result too).","diff":"medium","words":[],"tests":[{"stdin":"1\n","expected":["5","9"]},{"stdin":"5\n","expected":["9"]},{"stdin":"20\n","expected":["24","28","32","36"]}]},
+ {"id":"D39","title":"Triple from 5","text":"Start at 5 and keep multiplying by 3. Print each value (starting with 5) and stop before going over 1000. At the end, print how many multiplications were performed, on its own line.","diff":"medium","words":[],"tests":[{"stdin":"","expected":["5","15","45","135","405","4"]}]},
+ {"id":"D43","title":"Subtract 5 and stop","text":"Use scanf to ask for a starting number. Keep subtracting 5 and print each result. Stop when the result is divisible by 4 or becomes negative (the result that stops the loop is printed too).","diff":"medium","words":[],"tests":[{"stdin":"30\n","expected":["25","20"]},{"stdin":"13\n","expected":["8"]},{"stdin":"7\n","expected":["2","-3"]}]},
+ {"id":"D45","title":"Add 2 until divisible by 5 and 7","text":"Use scanf to ask for a number. Keep adding 2 and print each result. Stop as soon as the result is divisible by both 5 and 7 (print that result too).","diff":"medium","words":[],"tests":[{"stdin":"1\n","expected":["3","5","7","9","11","13","15","17","19","21","23","25","27","29","31","33","35"]},{"stdin":"10\n","expected":["12","14","16","18","20","22","24","26","28","30","32","34","36","38","40","42","44","46","48","50","52","54","56","58","60","62","64","66","68","70"]},{"stdin":"30\n","expected":["32","34","36","38","40","42","44","46","48","50","52","54","56","58","60","62","64","66","68","70"]}]},
+ {"id":"D49","title":"Divide by 3 until 1","text":"Use scanf to ask for a starting number. Keep dividing it by 3 (integer division) and print each result. Stop once the result is 1 or below (print that result too).","diff":"medium","words":[],"tests":[{"stdin":"100\n","expected":["33","11","3","1"]},{"stdin":"50\n","expected":["16","5","1"]},{"stdin":"9\n","expected":["3","1"]}]},
+ {"id":"D51","title":"Subtract 6 and stop","text":"Use scanf to ask for a number. Keep subtracting 6 and print each result. Stop when the result is divisible by 8 or drops below 0 (the result that stops the loop is printed too).","diff":"medium","words":[],"tests":[{"stdin":"50\n","expected":["44","38","32"]},{"stdin":"20\n","expected":["14","8"]},{"stdin":"5\n","expected":["-1"]}]},
+ {"id":"D53","title":"Add 8 to reach a target","text":"Use scanf to ask for a starting number and a target number (the target is larger). Keep adding 8 and print each result. Stop once the result reaches or passes the target (print that result too). Then print how many additions were made, on its own line.","diff":"medium","words":[],"tests":[{"stdin":"1 30\n","expected":["9","17","25","33","4"]},{"stdin":"0 8\n","expected":["8","1"]},{"stdin":"10 50\n","expected":["18","26","34","42","50","5"]}]},
+ {"id":"D56","title":"Double until over 5000","text":"Use scanf to ask for a starting number (a positive whole number). Keep multiplying it by 2 and print each result. Stop as soon as the result is greater than 5000 (print that result too). Then print how many multiplications were performed, on its own line.","diff":"medium","words":[],"tests":[{"stdin":"1\n","expected":["2","4","8","16","32","64","128","256","512","1024","2048","4096","8192","13"]},{"stdin":"100\n","expected":["200","400","800","1600","3200","6400","6"]},{"stdin":"3000\n","expected":["6000","1"]}]},
+ {"id":"D58","title":"Add 7 until divisible by 5 and 6","text":"Use scanf to ask for a number. Keep adding 7 and print each result. Stop as soon as the result is divisible by both 5 and 6 (print that result too).","diff":"medium","words":[],"tests":[{"stdin":"1\n","expected":["8","15","22","29","36","43","50","57","64","71","78","85","92","99","106","113","120"]},{"stdin":"10\n","expected":["17","24","31","38","45","52","59","66","73","80","87","94","101","108","115","122","129","136","143","150"]},{"stdin":"100\n","expected":["107","114","121","128","135","142","149","156","163","170","177","184","191","198","205","212","219","226","233","240"]}]},
+ {"id":"D33","title":"Skip digit sum divisible by 5","text":"Print the numbers from 1 to 200, one per line, but skip any number whose digits add up to a multiple of 5. (Example: 14 has a digit sum of 5, so skip it.)","diff":"hard","words":[],"tests":[{"stdin":"","expected":["1","2","3","4","6","7","8","9","10","11","12","13","15","16","17","18","20","21","22","24","25","26","27","29","30","31","33","34","35","36","38","39","40","42","43","44","45","47","48","49","51","52","53","54","56","57","58","59","60","61","62","63","65","66","67","68","70","71","72","74","75","76","77","79","80","81","83","84","85","86","88","89","90","92","93","94","95","97","98","99","100","101","102","103","105","106","107","108","110","111","112","114","115","116","117","119","120","121","123","124","125","126","128","129","130","132","133","134","135","137","138","139","141","142","143","144","146","147","148","149","150","151","152","153","155","156","157","158","160","161","162","164","165","166","167","169","170","171","173","174","175","176","178","179","180","182","183","184","185","187","188","189","191","192","193","194","196","197","198","199","200"]}]},
+ {"id":"D41","title":"Electricity bill","text":"Use scanf to ask for the number of hours of electricity used (a whole number). The first 50 hours cost 5 pesos per hour, the next 50 hours (hours 51 to 100) cost 8 pesos per hour, and every hour beyond 100 costs 10 pesos. Calculate and print the total bill.","diff":"hard","words":[],"tests":[{"stdin":"30\n","expected":["150"]},{"stdin":"80\n","expected":["490"]},{"stdin":"100\n","expected":["650"]},{"stdin":"120\n","expected":["850"]}]},
+ {"id":"D44","title":"Skip same first and last digit","text":"Print the numbers from 1 to 100, one per line, but skip any number whose first digit is equal to its last digit (11, 22, ... 99). Single-digit numbers count too, because their first and last digit are the same.","diff":"hard","words":[],"tests":[{"stdin":"","expected":["10","12","13","14","15","16","17","18","19","20","21","23","24","25","26","27","28","29","30","31","32","34","35","36","37","38","39","40","41","42","43","45","46","47","48","49","50","51","52","53","54","56","57","58","59","60","61","62","63","64","65","67","68","69","70","71","72","73","74","75","76","78","79","80","81","82","83","84","85","86","87","89","90","91","92","93","94","95","96","97","98","100"]}]},
+ {"id":"D46","title":"Skip digit sum over 12","text":"Print the numbers from 1 to 150, one per line, but skip any number whose digit sum is greater than 12.","diff":"hard","words":[],"tests":[{"stdin":"","expected":["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","50","51","52","53","54","55","56","57","60","61","62","63","64","65","66","70","71","72","73","74","75","80","81","82","83","84","90","91","92","93","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","140","141","142","143","144","145","146","147","150"]}]},
+ {"id":"D47","title":"Range skipping multiples of 5","text":"Use scanf to ask for two numbers (the first is smaller). Print all the numbers from the first to the second, including both, but skip any number divisible by 5. At the end, print how many numbers were skipped, on its own line.","diff":"hard","words":[],"tests":[{"stdin":"1 20\n","expected":["1","2","3","4","6","7","8","9","11","12","13","14","16","17","18","19","4"]},{"stdin":"3 9\n","expected":["3","4","6","7","8","9","1"]},{"stdin":"6 9\n","expected":["6","7","8","9","0"]}]},
+ {"id":"D50","title":"Skip last digit smaller than first","text":"Print the numbers from 1 to 100, one per line, but skip any number whose last digit is smaller than its first digit (for example, 10, 21, 100).","diff":"hard","words":[],"tests":[{"stdin":"","expected":["1","2","3","4","5","6","7","8","9","11","12","13","14","15","16","17","18","19","22","23","24","25","26","27","28","29","33","34","35","36","37","38","39","44","45","46","47","48","49","55","56","57","58","59","66","67","68","69","77","78","79","88","89","99"]}]},
+ {"id":"D54","title":"Skip digit sum divisible by 3","text":"Print the numbers from 1 to 90, one per line, but skip any number whose digit sum is divisible by 3.","diff":"hard","words":[],"tests":[{"stdin":"","expected":["1","2","4","5","7","8","10","11","13","14","16","17","19","20","22","23","25","26","28","29","31","32","34","35","37","38","40","41","43","44","46","47","49","50","52","53","55","56","58","59","61","62","64","65","67","68","70","71","73","74","76","77","79","80","82","83","85","86","88","89"]}]},
+ {"id":"D55","title":"Range skipping last digit 0","text":"Use scanf to ask for two numbers (the first is smaller). Print all the numbers from the first to the second, including both, but skip any number whose last digit is 0. At the end, print how many numbers were printed, on its own line.","diff":"hard","words":[],"tests":[{"stdin":"1 30\n","expected":["1","2","3","4","5","6","7","8","9","11","12","13","14","15","16","17","18","19","21","22","23","24","25","26","27","28","29","27"]},{"stdin":"5 15\n","expected":["5","6","7","8","9","11","12","13","14","15","10"]},{"stdin":"11 19\n","expected":["11","12","13","14","15","16","17","18","19","9"]}]},
+ {"id":"D59","title":"Skip first digit at least last","text":"Print the numbers from 1 to 100, one per line, but skip any number whose first digit is greater than or equal to its last digit (single-digit numbers are skipped too).","diff":"hard","words":[],"tests":[{"stdin":"","expected":["12","13","14","15","16","17","18","19","23","24","25","26","27","28","29","34","35","36","37","38","39","45","46","47","48","49","56","57","58","59","67","68","69","78","79","89"]}]},
+ {"id":"D60","title":"Range skipping multiples of 3 or 4","text":"Use scanf to ask for two numbers (the first is smaller). Print all the numbers from the first to the second, including both, but skip any number divisible by 3 or by 4. At the end, print how many numbers were printed, on its own line.","diff":"hard","words":[],"tests":[{"stdin":"1 20\n","expected":["1","2","5","7","10","11","13","14","17","19","10"]},{"stdin":"5 13\n","expected":["5","7","10","11","13","5"]},{"stdin":"30 40\n","expected":["31","34","35","37","38","5"]}]}
+];
+QUESTIONS.forEach((q) => {
+  q.pts = POINTS[q.diff];
+  q.tests.forEach((t) => { if (!t.exp) t.exp = t.expected.join("\n"); });
+  q.samples = q.tests.slice(0, 2).map((t) => {   // the examples shown under each question are built from its first two tests
+    const lines = t.exp.split("\n"), long = lines.length > 14;
+    return { input: t.stdin.trim(), output: long ? lines.slice(0, 10).concat(["..."], lines.slice(-3)).join("\n") : t.exp, note: long ? "The full output has " + lines.length + " lines. It is shortened here." : "" };
+  });
+});
+const MAXPTS = QUESTIONS.reduce((a, q) => a + q.pts, 0);
+
+/* ===== HELPERS ===== */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { ok: false, get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+try { localStorage.setItem("olympiad:t", "1"); localStorage.removeItem("olympiad:t"); store.ok = true; } catch (e) {}
+let S = null, shown = false, cur = 0, running = false, finished = false, overlayOn = false, cooling = false, busy = false, lastCopied = null, key = "";
+const lastRes = {};   // the latest result panel for each question, so it is still there when you come back to it
+const fsOK = !!document.documentElement.requestFullscreen;
+
+/* ===== CHECKING THE OUTPUT =====
+   The output is reduced to the numbers (and the listed words) it contains, in order.
+   Spaces, blank lines, commas, labels and prompts are ignored. */
+function tokenize(out, words) {
+  const one = words.filter((w) => w.length === 1), many = words.filter((w) => w.length > 1).map((w) => w.toLowerCase()), r = [];
+  String(out).replace(/\r/g, "").split("\n").forEach((ln, li) => {
+    const text = /[A-Za-z]/.test(ln), re = /(-?)(\d+(?:\.\d+)?)|[A-Za-z]+/g; let m;
+    while ((m = re.exec(ln))) {
+      if (m[2] !== undefined) {
+        // a hyphen right after a letter or digit is a separator (1-2-3), not a minus sign
+        const minus = m[1] === "-" && !/\w/.test(ln.charAt(m.index - 1));
+        r.push({ v: (minus ? "-" : "") + m[2], line: li, text });
+      } else if (one.includes(m[0])) r.push({ v: m[0], line: li, text });
+      else if (many.includes(m[0].toLowerCase())) r.push({ v: m[0].toLowerCase(), line: li, text });
+    }
+  });
+  return r;
+}
+const eq = (a, b) => (/^-?\d/.test(a) && /^-?\d/.test(b)) ? Math.abs(parseFloat(a) - parseFloat(b)) <= (b.includes(".") ? 0.05 : 1e-9) : a === b;
+/* Extra numbers BEFORE the answer are fine only when they sit on a line that also has words (a prompt such as
+   "Enter a number (1-100):" or a heading). A bare number line that is not part of the answer is a wrong answer.
+   Extra numbers AFTER the answer are never fine. */
+function grade(got, exp) {
+  const vals = got.map((t) => t.v), lead = vals.length - exp.length;
+  if (lead >= 0 && got.slice(0, lead).every((t) => t.text) && exp.every((x, i) => eq(vals[lead + i], x))) return { ok: true, hint: "" };
+  let maxS = 0; while (maxS < got.length && got[maxS].text) maxS++;
+  let s = 0, L = -1;
+  for (let a = 0; a <= Math.min(maxS, got.length); a++) { let n = 0; while (n < exp.length && a + n < got.length && eq(vals[a + n], exp[n])) n++; if (n > L) { L = n; s = a; } }
+  let hint;
+  if (!got.length) hint = "Your program did not print any numbers or words that count.";
+  else if (L === exp.length) hint = 'Your output is correct up to the end, but it has extra output after it ("' + vals[s + L] + '" on line ' + (got[s + L].line + 1) + " of your output).";
+  else if (s + L >= got.length) hint = "Your output stops too early. After value #" + L + (L ? ' ("' + exp[L - 1] + '")' : "") + ' the next value should be "' + exp[L] + '".';
+  else hint = "Value #" + (L + 1) + ' should be "' + exp[L] + '" but your program printed "' + vals[s + L] + '" (line ' + (got[s + L].line + 1) + " of your output).";
+  return { ok: false, hint };
+}
+const hasFn = (src, name) => new RegExp("\\b(int|void|long|float|double|char)\\s+" + name + "\\s*\\([^)]*\\)\\s*\\{").test(src);
+
+/* ===== START ===== */
+$("startBtn").addEventListener("click", async () => {
+  const clean = (v) => v.trim().replace(/\s+/g, " ");
+  const last = clean($("ln").value), first = clean($("fn").value), name = last + ", " + first;
+  if (last.length < 2) return ($("startErr").textContent = "Enter your last name.");
+  if (first.length < 2) return ($("startErr").textContent = "Enter your first name.");
+  key = "olympiad:set2:" + name.toLowerCase(); store.set("olympiad:set2:last", JSON.stringify({ last, first }));
+  let saved = null; try { saved = JSON.parse(store.get(key)); } catch (e) {}
+  S = saved && saved.q ? saved : { name, q: {}, warnings: 0, started: new Date().toISOString() };
+  QUESTIONS.forEach((q) => { S.q[q.id] = S.q[q.id] || { code: STARTER, attempts: 0, secs: 0, solved: false }; });
+  $("start").style.display = "none"; $("app").style.display = "block"; $("ptsBox").style.visibility = "visible";
+  $("who").textContent = S.name;
+  running = true;
+  if (CONFIG.requireFullscreen && fsOK) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
+  show(S.cur >= 0 && S.cur < QUESTIONS.length ? S.cur : 0); updatePts(); lbStart();
+  if (!store.ok) setRes(cur, '<div class="box">This browser is blocking saved progress (private mode?). Do not refresh or close this tab, and keep a copy of your code.</div>');
+});
+
+/* ===== QUESTIONS UI ===== */
+function points() { return QUESTIONS.reduce((a, q) => a + (S.q[q.id].solved ? q.pts : 0), 0); }
+function updatePts() { { const pc = points() / MAXPTS * 100; $("progBar").style.width = pc + "%"; $("ptsBox").style.setProperty("--p", pc.toFixed(1)); } $("pts").textContent = points(); $("ptsMax").textContent = MAXPTS; $("wn").textContent = S.warnings; save(); }
+let repTimer = null, repQ = null;
+function burst(n) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = $("burst"), col = ["#F1E194", "#E8C547", "#FFF4C2", "#D1495B", "#FF8A78", "#F2B552", "#8E1B26"];
+  for (let k = 0; k < n; k++) {
+    const e = document.createElement("i"), r = Math.random;
+    let pos, dx, up, fall;
+    if (CONFIG.confettiFrom === "bottom") {
+      pos = "left:" + ([16, 50, 84][k % 3] + r() * 12 - 6).toFixed(1) + "%;bottom:-16px"; dx = (r() * 2 - 1) * 26; up = -(42 + r() * 52); fall = 12 + r() * 6;
+    } else {
+      const left = k % 2 === 0, y = 4 + r() * 38;                    // launch height: 4% to 42% up from the bottom edge
+      pos = (left ? "left:-14px" : "left:100%") + ";bottom:" + y.toFixed(1) + "%"; dx = (left ? 1 : -1) * (22 + r() * 48); up = -(18 + r() * 52); fall = y + 14 + r() * 6;
+    }
+    e.style.cssText = pos + ";--dx:" + dx.toFixed(1) + "vw;--up:" + up.toFixed(0) + "vh;--fall:" + fall.toFixed(0) + "vh;--r:" + Math.round(r() * 540 - 270) + "deg;--d:" + (r() * 0.25).toFixed(2) + "s;--t:" + (2 + r() * 0.8).toFixed(2) + "s;background:" + col[k % col.length];
+    box.appendChild(e); setTimeout(() => e.remove(), 3500);
+  }
+}
+function stopRepeat() { clearInterval(repTimer); repTimer = null; repQ = null; }
+function startRepeat(qid) {
+  stopRepeat(); if (!CONFIG.confettiRepeatMs) return; repQ = qid;
+  repTimer = setInterval(() => {
+    if (QUESTIONS[cur].id !== repQ) return stopRepeat();
+    if (!overlayOn && !document.hidden && S.q[repQ].solved) burst(60);   // nothing is drawn while the tab is hidden
+  }, CONFIG.confettiRepeatMs);
+}
+function celebrate(done, pts, qid) {
+  const c = $("cel"); c.style.setProperty("--cs", CONFIG.confettiMs + "ms"); c.className = "cel show" + (done ? " big" : "");
+  c.querySelector("h3").textContent = done ? "Challenge complete!" : "You got it!";
+  c.querySelector("p").textContent = done ? "Every question solved. Great job!" : "+" + pts + (pts === 1 ? " point" : " points");
+  burst(done ? 120 : 75); if (QUESTIONS[cur].id === qid) startRepeat(qid);
+  clearTimeout(c._t); c._t = setTimeout(() => { c.className = "cel"; }, CONFIG.confettiMs + (done ? 1500 : 400));
+  const pb = $("ptsBox"); pb.classList.remove("bump"); void pb.offsetWidth; pb.classList.add("bump");
+}
+function save() { if (S) store.set(key, JSON.stringify(S)); }
+function renderSamples(q) {
+  let h = '<h3 class="exh">Expected output</h3>';
+  q.samples.forEach((x, i) => {
+    h += '<div class="ex">';
+    if (x.input !== "") h += '<div class="exl">Example ' + (q.samples.length > 1 ? (i + 1) + " " : "") + '(what you type)</div><pre>' + esc(x.input) + "</pre>";
+    h += '<div class="exl">' + (x.input !== "" ? "Your program prints" : "Your program prints (example)") + "</div><pre>" + esc(x.output) + "</pre>" + (x.note ? '<p class="exn">' + esc(x.note) + "</p>" : "") + "</div>";
+  });
+  $("qs").innerHTML = h + '<p class="exn">Extra spaces, blank lines, and prompts such as "Enter a number:" are fine. The numbers and words must match.</p>';
+}
+function renderList() {
+  const L = $("qlist"); L.innerHTML = "";
+  QUESTIONS.forEach((x, k) => {
+    if (k === 0 || QUESTIONS[k - 1].diff !== x.diff) { const h = document.createElement("div"); h.className = "cat " + x.diff; h.innerHTML = "<span>" + x.diff + "</span><span>" + x.pts + (x.pts === 1 ? " point" : " points") + " each</span>"; L.appendChild(h); }
+    const b = document.createElement("button"); b.type = "button"; b.className = "qi" + (k === cur ? " on" : "") + (S.q[x.id].solved ? " ok" : "");
+    b.innerHTML = '<span class="n">' + (k + 1) + "</span><span>" + esc(x.title) + "</span>"; b.addEventListener("click", () => show(k)); L.appendChild(b);
+  });
+}
+function paintRes() {
+  const r = lastRes[QUESTIONS[cur].id], el = $("res");
+  el.className = "card res" + (r && r.ok ? " ok" : "");
+  el.innerHTML = "<h3>Results</h3>" + (r ? r.html : '<p class="meta">Press Run tests (or Ctrl+Enter).</p>');
+}
+function setRes(qi, html, ok) { lastRes[QUESTIONS[qi].id] = { html, ok: !!ok }; if (cur === qi) paintRes(); }
+function show(i) {
+  stopRepeat();
+  if (shown) S.q[QUESTIONS[cur].id].code = $("code").value;
+  shown = true; cur = i; S.cur = i; const q = QUESTIONS[i], st = S.q[q.id];
+  $("qt").textContent = (i + 1) + ". " + q.title; $("qm").textContent = q.diff.charAt(0).toUpperCase() + q.diff.slice(1) + ", " + q.pts + (q.pts === 1 ? " point" : " points");
+  $("qx").textContent = q.text; renderSamples(q);
+  $("qh").innerHTML = q.fn ? "Write the function above <code>main</code>, then call it inside <code>main</code>." : "Write all your code inside <code>main</code>. If you need a function, write it above <code>main</code>.";
+  $("code").value = st.code; $("rn").textContent = st.attempts; paintRes();
+  $("prev").disabled = i === 0; $("next").disabled = i === QUESTIONS.length - 1;
+  renderList(); const on = $("qlist").querySelectorAll(".qi")[i]; if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest" });
+  if (st.solved) startRepeat(q.id);
+  save();
+}
+$("next").addEventListener("click", () => show(cur + 1));
+$("prev").addEventListener("click", () => show(cur - 1));
+$("reset").addEventListener("click", () => { $("code").value = STARTER; S.q[QUESTIONS[cur].id].code = STARTER; save(); });
+
+/* ===== THE CODE RUNNER (Judge0) =====
+   Busy servers (429/5xx), dropped connections and slow replies are tried again with growing waits.
+   Identical code is never sent twice, and a compile error stops after the first test. */
+const b64 = (t) => { const u = new TextEncoder().encode(t); let r = ""; for (let i = 0; i < u.length; i++) r += String.fromCharCode(u[i]); return btoa(r); };
+const unb64 = (t) => (t ? new TextDecoder().decode(Uint8Array.from(atob(t), (c) => c.charCodeAt(0))) : "");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+class RunnerError extends Error { constructor(kind, msg, wait) { super(msg || kind); this.kind = kind; this.wait = wait || 0; } }
+async function request(url, opts) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), CONFIG.timeoutMs);
+  try { return await fetch(url, Object.assign({}, opts, { signal: ctl.signal })); }
+  catch (e) { throw new RunnerError("busy", e && e.name === "AbortError" ? "timeout" : "network"); }
+  finally { clearTimeout(t); }
+}
+async function judgeOnce(src, stdin) {
+  const h = { "Content-Type": "application/json" }; if (CONFIG.token) h["X-Auth-Token"] = CONFIG.token;
+  const body = JSON.stringify({ source_code: b64(src), language_id: CONFIG.lang, stdin: b64(stdin || "\n"), cpu_time_limit: 2 });
+  // base64 matters: compiler error messages contain curly quotes, and plain text mode makes the server answer with an error
+  const r = await request(CONFIG.url + "/submissions?base64_encoded=true&wait=true", { method: "POST", headers: h, body });
+  const retryAfter = (v) => { const n = parseFloat(v); return isFinite(n) ? n * 1000 : 0; };
+  if (r.status === 429 || r.status >= 500) throw new RunnerError("busy", "HTTP " + r.status, retryAfter(r.headers && r.headers.get("Retry-After")));
+  if (!r.ok) throw new RunnerError("http", "HTTP " + r.status);
+  let j; try { j = await r.json(); } catch (e) { throw new RunnerError("busy", "bad reply"); }
+  // if the server answers "queued" or "processing" (or gives only a token), wait for the finished result
+  for (let n = 0; (!j.status || j.status.id <= 2) && j.token && n < 15; n++) {
+    await sleep(1000);
+    const g = await request(CONFIG.url + "/submissions/" + j.token + "?base64_encoded=true", { headers: h });
+    if (g.status === 429 || g.status >= 500) continue;
+    if (!g.ok) throw new RunnerError("http", "HTTP " + g.status);
+    try { j = await g.json(); } catch (e) {}
+  }
+  if (!j.status || j.status.id <= 2 || j.status.id === 13) throw new RunnerError("busy", "not finished");
+  return { status: j.status, stdout: unb64(j.stdout), compile_output: unb64(j.compile_output), stderr: unb64(j.stderr) };
+}
+const cache = new Map();
+async function judge(src, stdin, onRetry) {
+  const k = src + "\u0001" + stdin; if (cache.has(k)) return cache.get(k);
+  for (let n = 0; ; n++) {
+    try {
+      const res = await judgeOnce(src, stdin);
+      if ([3, 6, 7, 9, 11].includes(res.status.id)) { cache.set(k, res); if (cache.size > 150) cache.delete(cache.keys().next().value); }
+      return res;
+    } catch (e) {
+      if (!(e instanceof RunnerError) || e.kind !== "busy" || n >= CONFIG.retries) throw e;
+      if (onRetry) onRetry(n + 1);
+      await sleep(Math.max(e.wait, Math.min(15000, 1200 * Math.pow(1.8, n))) + Math.random() * 800);
+    }
+  }
+}
+async function runAll(tests, src, onRetry) {
+  const out = new Array(tests.length);
+  out[0] = await judge(src, tests[0].stdin, onRetry);
+  if (out[0].status.id === 6) return out.slice(0, 1);     // it does not compile: no need to send the other tests
+  let next = 1;
+  await Promise.all(Array.from({ length: Math.min(CONFIG.parallel, tests.length - 1) }, async () => {
+    while (next < tests.length) { const i = next++; out[i] = await judge(src, tests[i].stdin, onRetry); }
+  }));
+  return out;
+}
+
+/* ===== RUN ===== */
+const clip = (o) => String(o || "").replace(/\s+$/, "").split("\n").slice(0, 300).join("\n").slice(0, 6000);
+async function runTests() {
+  if (busy || cooling || overlayOn || finished) return;
+  const qi = cur, q = QUESTIONS[qi], st = S.q[q.id], code = $("code").value; st.code = code;
+  if (code.trim().length < 20) return setRes(qi, '<div class="box">Write your code first.</div>');
+  if (q.fn && !hasFn(code, q.fn)) return setRes(qi, '<div class="box">Your program must define a function named <code>' + q.fn + "</code>.</div>");
+  busy = true; st.attempts++; $("rn").textContent = st.attempts; save();
+  $("run").disabled = true; $("run").textContent = "Running…"; setRes(qi, '<p class="meta">Compiling and running…</p>');
+  try {
+    const rs = await runAll(q.tests, code, (n) => setRes(qi, '<p class="meta">The code runner is busy. Trying again (' + n + " of " + CONFIG.retries + ")…</p>"));
+    const bad = rs.find((r) => r && ![3, 11].includes(r.status.id));   // 3 = ran fine, 11 = ran but ended with an error code (for example no return 0)
+    if (bad) {
+      const id = bad.status.id;
+      if (id === 6) setRes(qi, '<div class="box"><strong>Your code did not compile.</strong></div><pre>' + esc((bad.compile_output || "").replace(/\/box\/|prog\.c|main\.c|script\.c/g, "")) + "</pre>");
+      else if (id === 5) setRes(qi, '<div class="box">Time limit exceeded. Check for a loop that never ends.</div>');
+      else if (id >= 7 && id <= 12) setRes(qi, '<div class="box">Your program crashed while running. Check your code, for example a missing <code>&amp;</code> in <code>scanf</code>.</div>');
+      else setRes(qi, '<div class="box">The code runner had a problem. Wait a few seconds and run again.</div>');
+      st.attempts = Math.max(0, st.attempts - (id === 6 || id === 5 || (id >= 7 && id <= 12) ? 0 : 1));
+    } else {
+      const rows = q.tests.map((t, i) => { const g = grade(tokenize(rs[i].stdout, q.words), t.expected); return { t, ok: g.ok, hint: g.hint, out: clip(rs[i].stdout) }; });
+      const all = rows.every((r) => r.ok), n = rows.filter((r) => r.ok).length, exitTip = rs.some((r) => r.status.id === 11);
+      let note = "";
+      if (all && !st.solved) { st.solved = true; lbSync(); note = " +" + q.pts + (q.pts === 1 ? " point!" : " points!"); setTimeout(() => celebrate(QUESTIONS.every((x) => S.q[x.id].solved), q.pts, q.id), 200); }
+      setRes(qi, '<p><strong>' + n + " of " + rows.length + " tests passed." + note + "</strong></p><table><thead><tr><th>Test</th><th>Your output</th><th>Result</th></tr></thead><tbody>" +
+        rows.map((r, i) => '<tr><td>' + (i + 1) + (r.t.stdin.trim() ? '<div class="inp">Input: ' + esc(r.t.stdin.trim()) + "</div>" : "") + '</td><td class="m"><pre class="co">' + esc(r.out || "(no output)") + '</pre>' + (r.ok ? "" : '<div class="exl">Expected output</div><pre class="co">' + esc(r.t.exp) + '</pre><div class="why">' + esc(r.hint) + "</div>") + '</td><td><span class="b ' + (r.ok ? "p" : "f") + '">' + (r.ok ? "Pass" : "Fail") + "</span></td></tr>").join("") + "</tbody></table>" +
+        (all ? "" : '<p class="tip">Values are the numbers and words in your output, counted in order. Extra spaces and prompts are fine, but the values must match.</p>') +
+        (exitTip ? '<p class="tip">Tip: end your <code>main</code> function with <code>return 0;</code> and write <code>int main()</code>, not <code>void main()</code>.</p>' : ""), all);
+    }
+    updatePts(); renderList();
+  } catch (e) {
+    st.attempts = Math.max(0, st.attempts - 1); if (cur === qi) $("rn").textContent = st.attempts; save();
+    setRes(qi, '<div class="box">' + (e && e.kind === "busy" ? (e.message === "network" || e.message === "timeout" ? "Could not reach the code runner. Check your internet, then press Run tests again. Your code is saved." : "The code runner is very busy right now because many people are running code. Wait about 10 seconds, then press Run tests again. Your code is saved.") : /^HTTP/.test(e && e.message) ? "The code runner returned an error (" + e.message + "). Press Run tests again, and tell your teacher if it keeps happening." : "Something went wrong while checking your code. Press Run tests again.") + "</div>");
+  }
+  busy = false; $("run").textContent = "Run tests"; cool();
+}
+function cool() { cooling = true; let n = CONFIG.cooldown; const b = $("run"); b.disabled = true; (function t() { if (n <= 0) { cooling = false; b.disabled = false; b.textContent = "Run tests"; return; } b.textContent = "Run again in " + n-- + "s"; setTimeout(t, 1000); })(); }
+$("run").addEventListener("click", runTests);
+
+/* ===== EDITOR: Tab, Ctrl+Enter, no outside paste ===== */
+const ta = $("code");
+ta.addEventListener("keydown", (e) => {
+  if (e.key === "Tab") { e.preventDefault(); if (!document.execCommand || !document.execCommand("insertText", false, "    ")) { const s = ta.selectionStart; ta.value = ta.value.slice(0, s) + "    " + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = s + 4; } }
+  else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runTests(); }
+});
+const LOCKED = !CONFIG.allowCopyPaste, INSIDE = LOCKED && CONFIG.allowInsidePaste;   // INSIDE = copy and paste is allowed only within the code box
+document.body.classList.toggle("locked", LOCKED);
+ta.addEventListener("copy", (e) => { if (!LOCKED) return; if (INSIDE) lastCopied = ta.value.slice(ta.selectionStart, ta.selectionEnd); else e.preventDefault(); });
+ta.addEventListener("cut", (e) => { if (!LOCKED) return; if (INSIDE) lastCopied = ta.value.slice(ta.selectionStart, ta.selectionEnd); else e.preventDefault(); });
+ta.addEventListener("paste", (e) => { if (!LOCKED) return; const t = (e.clipboardData || window.clipboardData).getData("text"); if (!INSIDE || lastCopied === null || t !== lastCopied) { e.preventDefault(); flash(); } });
+ta.addEventListener("drop", (e) => { if (LOCKED) e.preventDefault(); });
+// backup for every other way text can arrive: context menu, Shift+Insert, middle click, phone keyboards
+ta.addEventListener("beforeinput", (e) => { if (LOCKED && /^insertFrom(Drop|Yank|PasteAsQuotation)$|^insertFromPaste$/.test(e.inputType) && !(INSIDE && e.inputType === "insertFromPaste")) { e.preventDefault(); flash(); } });
+let saveT = null;
+ta.addEventListener("input", () => { S.q[QUESTIONS[cur].id].code = ta.value; clearTimeout(saveT); saveT = setTimeout(save, 400); });
+function flash() { setRes(cur, '<div class="box">' + (INSIDE ? "Pasting from outside is not allowed." : "Copy and paste are turned off. Please type your own code.") + "</div>"); }
+const outside = (e) => LOCKED && !(INSIDE && e.target === ta);
+document.addEventListener("copy", (e) => { if (outside(e)) e.preventDefault(); });
+document.addEventListener("cut", (e) => { if (outside(e)) e.preventDefault(); });
+document.addEventListener("contextmenu", (e) => { if (LOCKED) e.preventDefault(); });
+document.addEventListener("dragstart", (e) => { if (LOCKED) e.preventDefault(); });
+document.querySelector(".q").id = "qa";
+$("qa").classList.toggle("nosel", LOCKED);
+(function rulesBanner() {
+  const test = [], r = [];
+  if (!CONFIG.requireFullscreen) test.push("full screen is off"); if (CONFIG.allowCopyPaste) test.push("copy and paste are allowed");
+  if (test.length) r.push("<b>Testing mode:</b> " + test.join(" and ") + ".");   // shown only while a testing switch is on
+  if (CONFIG.requireFullscreen) r.push("<b>Rules:</b> the quiz opens in full screen. Leaving full screen or switching tabs counts as a warning that your teacher can see.");
+  if (!CONFIG.allowCopyPaste) r.push("");
+  if (r.length) { $("rules").innerHTML = r.join("<br>"); $("rules").style.display = "block"; }
+})();
+
+/* ===== FULL SCREEN AND FOCUS GUARD ===== */
+function guard(title, p) {
+  if (!CONFIG.requireFullscreen || !running || finished || overlayOn) return;
+  overlayOn = true; S.warnings++; updatePts();
+  $("ovT").textContent = title; $("ovP").textContent = p; $("ov").style.display = "flex";
+}
+$("ovB").addEventListener("click", async () => {
+  if (fsOK) { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
+  if (!fsOK || document.fullscreenElement) { overlayOn = false; $("ov").style.display = "none"; ta.focus(); }
+});
+document.addEventListener("fullscreenchange", () => { if (fsOK && running && !finished && !document.fullscreenElement) guard("You left full screen", "Return to full screen to continue. This was counted as a warning and your teacher can see it."); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) guard("You switched tabs", "Stay on this page. This was counted as a warning."); });
+window.addEventListener("blur", () => setTimeout(() => { if (!document.hasFocus()) guard("The quiz lost focus", "Stay on this page. This was counted as a warning."); }, 300));
+document.addEventListener("fullscreenchange", () => { if (document.fullscreenElement && overlayOn) { overlayOn = false; $("ov").style.display = "none"; } });
+
+/* ===== LEADERBOARD (optional) =====
+   Scores go to a Google Sheet through a small Google Apps Script web app (free, no server of your own).
+   With CONFIG.board.url empty, none of this runs. Students appear as "First name + last initial". */
+const LB = CONFIG.board || {};
+const lbOn = () => !!LB.url;
+const lbKey = () => key.replace("olympiad:set2:", "");
+const lbSolved = () => QUESTIONS.filter((q) => S.q[q.id].solved).map((q) => q.id);
+async function lbGet(params) {
+  const r = await request(LB.url + (LB.url.indexOf("?") < 0 ? "?" : "&") + new URLSearchParams(Object.assign({ _: Date.now() }, params)), { cache: "no-store" });
+  if (!r.ok) throw new RunnerError("http", "HTTP " + r.status);
+  return r.json();
+}
+let lbTimer = 0, lbFails = 0, lbInt = null, lbBad = false;   // lbBad: the class word is wrong, so scores are not being recorded
+function lbSync(now) {
+  if (!lbOn() || !S) return;
+  clearTimeout(lbTimer);
+  lbTimer = setTimeout(async () => {
+    const solved = lbSolved(), runs = QUESTIONS.reduce((a, q) => a + S.q[q.id].attempts, 0);
+    try {
+      const r = await lbGet({ a: "submit", c: LB.classCode || "", d: JSON.stringify({ key: lbKey(), name: S.name, solved, runs, warnings: S.warnings }) });
+      if (!r || !r.ok) { if (r && r.error === "code") lbBad = true; throw new Error(r && r.error); }
+      S.lbSent = solved.join(","); save(); lbFails = 0; lbBad = false; lbLoad();
+    } catch (e) { if (lbBad) lbLoad(); else if (++lbFails <= 6) lbSync(); }   // not sent: try again later with growing waits, up to 6 times
+  }, lbFails ? Math.min(60000, 3000 * Math.pow(2, lbFails)) : (now ? 0 : 1500));
+}
+async function lbLoad() {
+  if (!lbOn() || !S) return;
+  try {
+    const r = await lbGet({ a: "board", top: LB.top || 10, k: lbKey() });
+    if (!r || !r.ok) throw new Error();
+    const row = (x) => '<div class="lbrow' + (x.me ? " me" : "") + '"><span class="lbrk' + (x.rank <= 3 ? " r" + x.rank : "") + '">' + Number(x.rank) + '</span><span class="lbn">' + esc(x.name) + (x.me ? " (you)" : "") + '</span><span class="lbp">' + Number(x.points) + " pts</span></div>";
+    $("lbRows").innerHTML = r.rows.length ? r.rows.map(row).join("") + (r.mine ? '<div class="lbgap">&middot;&middot;&middot;</div>' + row(r.mine) : "") : '<p class="meta">No scores yet. Be the first!</p>';
+    $("lbMeta").textContent = r.total + (r.total === 1 ? " student" : " students") + " on the board";
+    $("lbBtn").textContent = r.rank ? "Leaderboard #" + r.rank : "Leaderboard";
+    if (lbBad) $("lbRows").insertAdjacentHTML("beforeend", '<p class="meta" style="margin-top:12px;color:var(--fk)">Your score is not being sent because the class word does not match. Tell your teacher.</p>');
+  } catch (e) { $("lbRows").innerHTML = '<p class="meta">The leaderboard could not be reached right now. Your progress is safe. Try again in a moment.</p>'; }
+}
+function lbStart() {
+  if (!lbOn()) return;
+  $("lbBtn").style.display = "";
+  if (S.lbSent !== lbSolved().join(",")) lbSync(true); else lbLoad();
+}
+const lbClose = () => { $("lb").style.display = "none"; clearInterval(lbInt); };
+$("lbBtn").addEventListener("click", () => {
+  $("lb").style.display = "flex"; if (S.lbSent !== lbSolved().join(",")) lbSync(true);
+  lbLoad(); clearInterval(lbInt); lbInt = setInterval(() => { if (!document.hidden) lbLoad(); }, (LB.refreshSec || 20) * 1000);
+});
+$("lbX").addEventListener("click", lbClose); $("lbRefresh").addEventListener("click", lbLoad);
+
+/* ===== FINISH ===== */
+function summary() {
+  const runs = QUESTIONS.reduce((a, q) => a + S.q[q.id].attempts, 0), done = QUESTIONS.filter((q) => S.q[q.id].solved).length;
+  const line = S.name + " | " + done + "/" + QUESTIONS.length + " solved | " + points() + "/" + MAXPTS + " pts | runs " + runs + " | warnings " + S.warnings;
+  return { line, html: esc(S.name) + "<br>Solved: " + done + " of " + QUESTIONS.length + "<br>Points: <strong>" + points() + " / " + MAXPTS + "</strong><br>Runs: " + runs + "<br>Warnings: " + S.warnings + "<br><br>Show this screen to your teacher." };
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+  const a = document.createElement("textarea"); a.value = t; a.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(a); a.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} a.remove(); return ok;
+}
+$("fin").addEventListener("click", () => { stopRepeat(); S.q[QUESTIONS[cur].id].code = ta.value; save(); const s = summary(); $("sumP").innerHTML = s.html; $("sum").style.display = "flex"; });
+$("sumX").addEventListener("click", () => { $("sum").style.display = "none"; if (S.q[QUESTIONS[cur].id].solved) startRepeat(QUESTIONS[cur].id); });
+$("copy").addEventListener("click", async () => { $("copy").textContent = (await copyText(summary().line)) ? "Copied" : "Copy failed. Show the screen."; });
+window.addEventListener("pagehide", () => { if (S && shown) { S.q[QUESTIONS[cur].id].code = ta.value; save(); } });
+window.addEventListener("beforeunload", (e) => { if (S && shown) { S.q[QUESTIONS[cur].id].code = ta.value; save(); if (CONFIG.confirmLeave) { e.preventDefault(); e.returnValue = ""; } } });
+(function welcomeBack() {
+  let l = null; try { l = JSON.parse(store.get("olympiad:set2:last")); } catch (e) {}
+  if (!store.ok) $("startNote").textContent = "Warning: this browser is blocking saved progress (private mode?). Do not refresh or close this tab.";
+  if (!l || !l.last) return;
+  $("ln").value = l.last; $("fn").value = l.first || "";
+  if (store.ok) { $("startBtn").textContent = "Continue where I left off"; $("startNote").textContent = "Welcome back, " + l.first + ". Your points, code, and times were saved on this device."; }
+  const changed = () => { if ($("ln").value.trim() !== l.last || $("fn").value.trim() !== (l.first || "")) { $("startBtn").textContent = "Start"; if (store.ok) $("startNote").textContent = ""; } };
+  $("ln").addEventListener("input", changed); $("fn").addEventListener("input", changed);
+})();
+
+/* ===== START SCREEN INFO (built from the settings above) ===== */
+(function startInfo() {
+  const n = QUESTIONS.length, p = (v) => v + (v === 1 ? " point" : " points");
+  $("startLead").textContent = "Solve as many of the " + n + " questions as you can in C. The harder the question, the more it is worth.";
+  $("startChips").innerHTML = '<span class="pill">' + n + " questions</span>" + ["easy", "medium", "hard"].map((d) => '<span class="pill">' + d.charAt(0).toUpperCase() + d.slice(1) + " " + p(POINTS[d]) + "</span>").join("");
+})();
+</script>
+</body>
+</html>
