@@ -272,9 +272,11 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.3);padding:12px 14px;border-radi
 const POINTS = { easy: 1, medium: 2, hard: 3 };   // points for each question in a category: change the numbers to change the scoring
 const CONFIG = {
   url: "https://ce.judge0.com", lang: 50, token: "",   // the code runner (Judge0). Add a token here only if you have one.
-  cooldown: 3,              // seconds the Run button waits after each run
+  servers: [],              // BACKUP code runners, tried automatically when the first one stays busy. Each one looks like: { url: "https://your-judge0-address", headers: { "X-Auth-Token": "your-key" } }
+  spreadMs: 1500,           // each run waits a random time up to this long before it starts, so a whole class does not hit the server at the same instant
+  cooldown: 5,              // seconds the Run button waits after each run
   parallel: 3,              // how many tests are sent to the code runner at the same time (lower = gentler on the free server)
-  retries: 5,               // how many times a busy or failed request is tried again, with growing waits
+  retries: 6,               // how many times a busy or failed request is tried again, with growing waits
   timeoutMs: 30000,         // give up on a single request after this long (milliseconds)
   confettiMs: 3200,         // confetti time in milliseconds (1000 = 1 second). Bigger number = slower.
   confettiFrom: "sides",    // "sides" = shoots in from the left and right edges, "bottom" = shoots up from the bottom
@@ -482,11 +484,13 @@ async function request(url, opts) {
   catch (e) { throw new RunnerError("busy", e && e.name === "AbortError" ? "timeout" : "network"); }
   finally { clearTimeout(t); }
 }
-async function judgeOnce(src, stdin) {
-  const h = { "Content-Type": "application/json" }; if (CONFIG.token) h["X-Auth-Token"] = CONFIG.token;
+const SERVERS = () => [{ url: CONFIG.url, headers: CONFIG.token ? { "X-Auth-Token": CONFIG.token } : {} }].concat(CONFIG.servers || []);
+let preferred = 0;   // the server that worked last is tried first next time
+async function judgeOnce(src, stdin, sv) {
+  const h = Object.assign({ "Content-Type": "application/json" }, sv.headers || {});
   const body = JSON.stringify({ source_code: b64(src), language_id: CONFIG.lang, stdin: b64(stdin || "\n"), cpu_time_limit: 2 });
   // base64 matters: compiler error messages contain curly quotes, and plain text mode makes the server answer with an error
-  const r = await request(CONFIG.url + "/submissions?base64_encoded=true&wait=true", { method: "POST", headers: h, body });
+  const r = await request(sv.url + "/submissions?base64_encoded=true&wait=true", { method: "POST", headers: h, body });
   const retryAfter = (v) => { const n = parseFloat(v); return isFinite(n) ? n * 1000 : 0; };
   if (r.status === 429 || r.status >= 500) throw new RunnerError("busy", "HTTP " + r.status, retryAfter(r.headers && r.headers.get("Retry-After")));
   if (!r.ok) throw new RunnerError("http", "HTTP " + r.status);
@@ -494,7 +498,7 @@ async function judgeOnce(src, stdin) {
   // if the server answers "queued" or "processing" (or gives only a token), wait for the finished result
   for (let n = 0; (!j.status || j.status.id <= 2) && j.token && n < 15; n++) {
     await sleep(1000);
-    const g = await request(CONFIG.url + "/submissions/" + j.token + "?base64_encoded=true", { headers: h });
+    const g = await request(sv.url + "/submissions/" + j.token + "?base64_encoded=true", { headers: h });
     if (g.status === 429 || g.status >= 500) continue;
     if (!g.ok) throw new RunnerError("http", "HTTP " + g.status);
     try { j = await g.json(); } catch (e) {}
@@ -505,20 +509,28 @@ async function judgeOnce(src, stdin) {
 const cache = new Map();
 async function judge(src, stdin, onRetry) {
   const k = src + "\u0001" + stdin; if (cache.has(k)) return cache.get(k);
-  for (let n = 0; ; n++) {
-    try {
-      const res = await judgeOnce(src, stdin);
-      if ([3, 6, 7, 9, 11].includes(res.status.id)) { cache.set(k, res); if (cache.size > 150) cache.delete(cache.keys().next().value); }
-      return res;
-    } catch (e) {
-      if (!(e instanceof RunnerError) || e.kind !== "busy" || n >= CONFIG.retries) throw e;
-      if (onRetry) onRetry(n + 1);
-      await sleep(Math.max(e.wait, Math.min(15000, 1200 * Math.pow(1.8, n))) + Math.random() * 800);
+  const list = SERVERS(); let lastErr = null;
+  for (let off = 0; off < list.length; off++) {
+    const idx = (preferred + off) % list.length, sv = list[idx], tries = off < list.length - 1 ? Math.min(2, CONFIG.retries) : CONFIG.retries;   // a backup is only tried after the first server stays busy
+    for (let n = 0; ; n++) {
+      try {
+        const res = await judgeOnce(src, stdin, sv); preferred = idx;
+        if ([3, 6, 7, 9, 11].includes(res.status.id)) { cache.set(k, res); if (cache.size > 150) cache.delete(cache.keys().next().value); }
+        return res;
+      } catch (e) {
+        if (!(e instanceof RunnerError)) throw e;
+        lastErr = e;
+        if (e.kind !== "busy" || n >= tries) break;   // out of tries on this server (or it refused us): move on to the next server
+        if (onRetry) onRetry(n + 1);
+        await sleep(Math.max(e.wait, Math.min(15000, 1200 * Math.pow(1.8, n))) + Math.random() * 800);
+      }
     }
   }
+  throw lastErr;
 }
 async function runAll(tests, src, onRetry) {
   const out = new Array(tests.length);
+  if (CONFIG.spreadMs) await sleep(Math.random() * CONFIG.spreadMs);
   out[0] = await judge(src, tests[0].stdin, onRetry);
   if (out[0].status.id === 6) return out.slice(0, 1);     // it does not compile: no need to send the other tests
   let next = 1;
@@ -560,7 +572,7 @@ async function runTests() {
     updatePts(); renderList();
   } catch (e) {
     st.attempts = Math.max(0, st.attempts - 1); if (cur === qi) $("rn").textContent = st.attempts; save();
-    setRes(qi, '<div class="box">' + (e && e.kind === "busy" ? (e.message === "network" || e.message === "timeout" ? "Could not reach the code runner. Check your internet, then press Run tests again. Your code is saved." : "The code runner is very busy right now because many people are running code. Wait about 10 seconds, then press Run tests again. Your code is saved.") : /^HTTP/.test(e && e.message) ? "The code runner returned an error (" + e.message + "). Press Run tests again, and tell your teacher if it keeps happening." : "Something went wrong while checking your code. Press Run tests again.") + "</div>");
+    setRes(qi, '<div class="box">' + (e && e.kind === "busy" ? (e.message === "network" || e.message === "timeout" ? "Could not reach the code runner. Check your internet, then press Run tests again. Your code is saved." : "The code runner is very busy right now because many people are running code. Wait about 10 seconds, then press Run tests again. Your code is saved. (Reason: " + e.message + ")") : /^HTTP/.test(e && e.message) ? "The code runner returned an error (" + e.message + "). Press Run tests again, and tell your teacher if it keeps happening." : "Something went wrong while checking your code. Press Run tests again.") + "</div>");
   }
   busy = false; $("run").textContent = "Run tests"; cool();
 }
